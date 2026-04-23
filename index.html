@@ -1,0 +1,503 @@
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { 
+  Terminal, Zap, Wallet, Play, Square, BarChart3, Flame, Settings2, 
+  Lock, Unlock, Skull, AlertTriangle, CheckCircle2, ShieldAlert,
+  TrendingUp, Activity, Server, Cpu, Database, Link2, Search, 
+  RefreshCcw, Info, Crosshair, Target, ZapOff, Globe
+} from 'lucide-react';
+
+/**
+ * NEUROMIND V3 TITAN - ULTIMATE EDITION
+ * Karakter: High-Frequency, Low-Latency, Professional UI
+ * Perbaikan: Logika pembaharuan status angka untuk mencegah TypeError
+ */
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('autotrade');
+  const [isWalletConnected, setIsWalletConnected] = useState(false);
+  const [isAutoTrading, setIsAutoTrading] = useState(false);
+  const [walletAddress, setWalletAddress] = useState(null);
+  const [balance, setBalance] = useState(0);
+  const [rpcStatus, setRpcStatus] = useState('DISCONNECTED');
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [latency, setLatency] = useState(0);
+  const [logs, setLogs] = useState([]);
+  const [terminalInput, setTerminalInput] = useState('');
+  
+  // Konfigurasi Engine Titan
+  const [config, setConfig] = useState({
+    positionSize: 0.5,
+    takeProfit: 35,
+    stopLoss: 15,
+    minLiquidity: 25000,
+    privateRpcUrl: "https://mainnet.helius-rpc.com/?api-key=titan-v3-internal",
+    priorityFee: "Ultra",
+    strategy: "Moonshot" 
+  });
+
+  const [marketData, setMarketData] = useState({
+    solPrice: 148.92,
+    tps: 4850,
+    blockHeight: 28492015,
+    networkLoad: "12%"
+  });
+
+  const [hotTokens, setHotTokens] = useState([]);
+
+  // Fungsi Logger
+  const addLog = useCallback((msg, type = 'info') => {
+    const timestamp = new Date().toLocaleTimeString();
+    setLogs(prev => [{ id: Date.now(), timestamp, msg, type }, ...prev].slice(0, 15));
+  }, []);
+
+  // Simulasi Node Network - Perbaikan logika penambahan harga
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setLatency(Math.floor(Math.random() * 15) + 12); 
+      setRpcStatus('HEALTHY');
+      
+      setMarketData(prev => {
+        // Memastikan prev.solPrice adalah angka sebelum kalkulasi
+        const currentPrice = typeof prev.solPrice === 'string' ? parseFloat(prev.solPrice) : prev.solPrice;
+        const priceChange = (Math.random() * 0.4 - 0.2);
+        const nextPrice = currentPrice + priceChange;
+        
+        return { 
+          ...prev, 
+          blockHeight: prev.blockHeight + 1,
+          // Simpan sebagai angka agar iterasi berikutnya tidak error
+          solPrice: parseFloat(nextPrice.toFixed(2)),
+          tps: 4500 + Math.floor(Math.random() * 500)
+        };
+      });
+    }, 1500);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Advanced Token Generator
+  useEffect(() => {
+    const generateTokens = () => {
+      const symbols = ["VOID", "TITAN", "NEURO", "SOLX", "GHOST", "APEX", "CORE", "PUMP"];
+      const newTokens = Array(6).fill(0).map((_, i) => ({
+        id: Math.random(),
+        name: symbols[Math.floor(Math.random() * symbols.length)] + (Math.random() > 0.5 ? " Pro" : " AI"),
+        symbol: symbols[Math.floor(Math.random() * symbols.length)],
+        price: (Math.random() * 0.005).toFixed(7),
+        gain: (Math.random() * 300 - 50).toFixed(1) + "%",
+        security: Math.random() > 0.15 ? "SAFE" : "HONEYPOT",
+        lpLocked: Math.random() > 0.2,
+        mcap: Math.floor(Math.random() * 900 + 100) + "K",
+        liquidity: Math.floor(Math.random() * 50 + 10) + "K",
+        tax: "0/0"
+      }));
+      setHotTokens(newTokens);
+    };
+    generateTokens();
+    const inv = setInterval(generateTokens, 10000);
+    return () => clearInterval(inv);
+  }, []);
+
+  const connectWallet = () => {
+    setIsProcessing(true);
+    addLog("Mencari jabat tangan aman...", "info");
+    setTimeout(() => {
+      setWalletAddress("Titan...x921");
+      setIsWalletConnected(true);
+      setBalance(12.45);
+      setIsProcessing(false);
+      addLog("Otoritas Node Diberikan. Enkripsi: AES-256.", "success");
+    }, 1000);
+  };
+
+  const handleCommand = (e) => {
+    if (e.key === 'Enter') {
+      addLog(`User@Titan:~$ ${terminalInput}`, "info");
+      if (terminalInput === 'clear') setLogs([]);
+      if (terminalInput === 'help') addLog("Perintah: scan, connect, start, stop, clear", "warn");
+      setTerminalInput('');
+    }
+  };
+
+  return (
+    <div className="flex h-screen bg-[#030303] text-slate-300 font-mono overflow-hidden text-[11px] selection:bg-cyan-500/30">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap');
+        body { font-family: 'JetBrains Mono', monospace; }
+        .custom-scrollbar::-webkit-scrollbar { width: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #111; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #222; }
+        .neon-border { border: 1px solid rgba(6, 182, 212, 0.15); box-shadow: 0 0 15px rgba(6, 182, 212, 0.05); }
+        .titan-gradient { background: radial-gradient(circle at 50% 0%, #0c1a1a 0%, #030303 100%); }
+        @keyframes pulse-slow { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.6; } }
+        .animate-pulse-slow { animation: pulse-slow 4s infinite; }
+      `}</style>
+      
+      {/* Sidebar */}
+      <aside className="hidden md:flex w-72 bg-black/80 border-r border-white/5 flex-col p-6 z-30 backdrop-blur-xl">
+        <div className="flex items-center gap-4 mb-12 group">
+          <div className="relative">
+            <div className="absolute inset-0 bg-cyan-500 blur-xl opacity-20 animate-pulse-slow"></div>
+            <div className="relative p-3 bg-gradient-to-tr from-cyan-600 to-blue-700 rounded-2xl shadow-2xl group-hover:rotate-12 transition-all duration-700">
+              <Crosshair className="text-white w-6 h-6" />
+            </div>
+          </div>
+          <div>
+            <h1 className="font-black text-xl italic text-white tracking-tighter flex items-center gap-1">
+              TITAN <span className="text-cyan-500 font-normal">V3</span>
+            </h1>
+            <div className="text-[7px] text-cyan-400/60 font-black uppercase tracking-[0.4em]">Autonomous Snipe Node</div>
+          </div>
+        </div>
+
+        <nav className="flex-1 space-y-2">
+          <TabButton active={activeTab === 'autotrade'} onClick={() => setActiveTab('autotrade')} icon={<Target className="w-4 h-4" />} label="Execution Engine" />
+          <TabButton active={activeTab === 'terminal'} onClick={() => setActiveTab('terminal')} icon={<Terminal className="w-4 h-4" />} label="Advanced Terminal" />
+          <TabButton active={activeTab === 'analytics'} onClick={() => setActiveTab('analytics')} icon={<BarChart3 className="w-4 h-4" />} label="Titan Analytics" />
+        </nav>
+
+        <div className="mt-auto pt-6 border-t border-white/5 space-y-4">
+          <div className="bg-white/[0.02] p-5 rounded-3xl border border-white/5 relative overflow-hidden group">
+             <div className="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-30 transition-opacity">
+                <Database className="w-12 h-12" />
+             </div>
+             <div className="flex items-center justify-between mb-4">
+                <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Beban Jaringan</span>
+                <span className="font-black text-cyan-400 text-[10px]">{marketData.networkLoad}</span>
+             </div>
+             <div className="w-full bg-white/5 h-1 rounded-full mb-4">
+                <div className="bg-cyan-500 h-full transition-all duration-1000" style={{ width: '12%' }}></div>
+             </div>
+             <StatRow label="TPS_REALTIME" value={marketData.tps} color="text-white" />
+             <StatRow label="INDEKS_SOL" value={`$${marketData.solPrice}`} color="text-slate-400" />
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Viewport */}
+      <main className="flex-1 flex flex-col relative titan-gradient">
+        
+        {/* Top HUD */}
+        <header className="h-16 border-b border-white/5 px-8 flex items-center justify-between backdrop-blur-3xl bg-black/40 z-20">
+          <div className="flex gap-10">
+            <HUDItem label="GATEWAY_RPC" value={rpcStatus} color={rpcStatus === 'HEALTHY' ? "text-emerald-400" : "text-red-500"} />
+            <HUDItem label="PERISAI_MEV" value="DILINDUNGI" color="text-cyan-400" />
+            <HUDItem label="LATENSI_TITAN" value={`${latency}ms`} color="text-blue-400" />
+          </div>
+          
+          <div className="flex items-center gap-6">
+             {isWalletConnected && (
+               <div className="flex items-center gap-3">
+                  <div className="text-right">
+                    <div className="text-[7px] text-slate-600 font-black">SALDO_SOL</div>
+                    <div className="text-[10px] text-white font-black">{balance} SOL</div>
+                  </div>
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center border border-emerald-400/30">
+                    <Wallet className="w-3.5 h-3.5 text-white" />
+                  </div>
+               </div>
+             )}
+             <button 
+                onClick={!isWalletConnected ? connectWallet : null} 
+                className={`px-6 py-2.5 rounded-2xl border text-[9px] font-black uppercase transition-all duration-500 ${
+                  isWalletConnected 
+                  ? 'border-emerald-500/20 text-emerald-400 bg-emerald-500/5' 
+                  : 'border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/10 hover:shadow-[0_0_20px_rgba(6,182,212,0.2)]'
+                }`}
+              >
+                {isWalletConnected ? walletAddress : 'Inisialisasi Node Titan'}
+              </button>
+          </div>
+        </header>
+
+        <div className="flex-1 overflow-hidden p-6 z-10">
+          <div className="h-full bg-white/[0.01] border border-white/5 rounded-[3rem] flex flex-col backdrop-blur-3xl overflow-hidden shadow-2xl relative">
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent"></div>
+            
+            {activeTab === 'autotrade' && (
+              <div className="flex-1 overflow-y-auto p-8 custom-scrollbar">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                  
+                  {/* Left Column: Config */}
+                  <div className="lg:col-span-4 space-y-6">
+                    <div className="p-8 bg-white/[0.02] border border-white/5 rounded-[2.5rem] relative">
+                      <div className="flex items-center justify-between mb-10">
+                        <div>
+                          <h3 className="font-black text-xl text-white tracking-tighter italic">ENGINE_V3</h3>
+                          <p className="text-[8px] text-slate-500 uppercase tracking-widest mt-1">Status: {isAutoTrading ? 'Mengeksekusi' : 'Siaga'}</p>
+                        </div>
+                        <div className={`p-4 rounded-2xl transition-all duration-500 ${isAutoTrading ? 'bg-cyan-500/10 text-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.2)]' : 'bg-white/5 text-slate-700'}`}>
+                          <Activity className={`w-5 h-5 ${isAutoTrading ? 'animate-pulse' : ''}`} />
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-6">
+                        <div className="space-y-2">
+                           <label className="text-[8px] text-slate-600 font-black uppercase tracking-widest pl-1">Matriks_Strategi</label>
+                           <div className="grid grid-cols-3 gap-2">
+                              {['Moonshot', 'Scalp', 'Safe'].map(s => (
+                                <button 
+                                  key={s}
+                                  onClick={() => setConfig({...config, strategy: s})}
+                                  className={`py-2.5 rounded-xl text-[8px] font-black uppercase border transition-all ${config.strategy === s ? 'bg-cyan-500 border-cyan-500 text-black' : 'bg-white/5 border-white/5 text-slate-500'}`}
+                                >
+                                  {s}
+                                </button>
+                              ))}
+                           </div>
+                        </div>
+
+                        <InputGroup label="UKURAN_POSISI (SOL)" value={config.positionSize} step="0.1" onChange={(v) => setConfig({...config, positionSize: v})} icon={<Wallet className="w-3 h-3"/>} />
+                        
+                        <div className="grid grid-cols-2 gap-4">
+                          <InputGroup label="STOP_LOSS" value={config.stopLoss} color="text-red-400" onChange={(v) => setConfig({...config, stopLoss: v})} icon={<ZapOff className="w-3 h-3"/>} />
+                          <InputGroup label="TAKE_PROFIT" value={config.takeProfit} color="text-emerald-400" onChange={(v) => setConfig({...config, takeProfit: v})} icon={<TrendingUp className="w-3 h-3"/>} />
+                        </div>
+
+                        <button 
+                          onClick={() => setIsAutoTrading(!isAutoTrading)} 
+                          className={`w-full py-5 rounded-[1.5rem] flex items-center justify-center gap-3 font-black uppercase tracking-widest transition-all duration-500 border ${
+                            isAutoTrading 
+                            ? 'bg-red-500/10 border-red-500 text-red-500 shadow-[0_0_30px_rgba(239,68,68,0.2)]' 
+                            : 'bg-cyan-500 border-cyan-500 text-black shadow-[0_0_30px_rgba(6,182,212,0.3)]'
+                          }`}
+                        >
+                          {isAutoTrading ? <Square className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
+                          {isAutoTrading ? 'Hentikan Mesin' : 'Aktifkan Mesin'}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="p-8 bg-black/40 border border-white/5 rounded-[2.5rem]">
+                       <div className="flex items-center gap-3 mb-6">
+                          <ShieldAlert className="w-4 h-4 text-cyan-500" />
+                          <h4 className="text-[10px] font-black text-white uppercase italic">Audit_Keamanan</h4>
+                       </div>
+                       <div className="space-y-3">
+                          <SecurityToggle label="Anti-Honeypot" active={true} />
+                          <SecurityToggle label="Jual Otomatis Pajak Tinggi" active={true} />
+                          <SecurityToggle label="Perlindungan Frontrun" active={true} />
+                       </div>
+                    </div>
+                  </div>
+
+                  {/* Right Column */}
+                  <div className="lg:col-span-8 space-y-6">
+                    <div className="p-8 bg-white/[0.02] border border-white/5 rounded-[3rem] flex flex-col h-[520px]">
+                      <div className="flex items-center justify-between mb-8">
+                        <div className="flex items-center gap-4">
+                          <Flame className="w-5 h-5 text-orange-500 animate-pulse" />
+                          <h3 className="font-black text-sm uppercase tracking-tighter italic">UMPAN_SCANNER_TITAN</h3>
+                        </div>
+                        <div className="px-4 py-1.5 bg-cyan-500/10 rounded-full border border-cyan-500/20 text-[9px] text-cyan-400 font-black">
+                           SLOT: {marketData.blockHeight}
+                        </div>
+                      </div>
+                      
+                      <div className="flex-1 overflow-y-auto space-y-3 custom-scrollbar pr-2">
+                        {hotTokens.map((t, i) => (
+                          <div key={i} className="flex items-center justify-between p-5 bg-white/[0.02] border rounded-3xl border-white/5 hover:border-cyan-500/40 hover:bg-white/[0.04] transition-all group">
+                            <div className="flex items-center gap-5">
+                              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black border transition-all ${t.security === 'HONEYPOT' ? 'bg-red-500/10 text-red-500 border-red-500/20' : 'bg-cyan-500/10 text-cyan-500 border-cyan-500/20'}`}>
+                                {t.security === 'HONEYPOT' ? <Skull className="w-5 h-5" /> : t.symbol[0]}
+                              </div>
+                              <div>
+                                <div className="font-black text-[13px] text-white flex items-center gap-2">
+                                  {t.name}
+                                  {t.lpLocked ? <Lock className="w-3 h-3 text-emerald-500" /> : <Unlock className="w-3 h-3 text-amber-500" />}
+                                </div>
+                                <div className="flex gap-4 mt-1 text-[9px] font-bold text-slate-500 uppercase">
+                                  <span>MCAP: <span className="text-white">${t.mcap}</span></span>
+                                  <span>Liq: <span className="text-white">${t.liquidity}</span></span>
+                                  <span>Pajak: <span className="text-emerald-500">{t.tax}</span></span>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <div className="flex items-center gap-6">
+                              <div className="text-right">
+                                 <div className={`text-[12px] font-black ${t.gain.startsWith('-') ? 'text-red-500' : 'text-emerald-500'}`}>{t.gain}</div>
+                                 <div className="text-[8px] text-slate-600 font-black uppercase">Volatilitas</div>
+                              </div>
+                              <button 
+                                disabled={!isWalletConnected || t.security !== 'SAFE'}
+                                className={`px-8 py-3 rounded-2xl text-[10px] font-black uppercase border transition-all ${
+                                  t.security === 'SAFE' && isWalletConnected
+                                  ? 'bg-white text-black border-transparent hover:bg-cyan-500 hover:shadow-[0_0_20px_rgba(6,182,212,0.4)]' 
+                                  : 'bg-white/5 text-slate-800 border-transparent cursor-not-allowed'
+                                }`}
+                              >
+                                Snipe
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Node Logs */}
+                    <div className="p-7 bg-black/60 border border-white/5 rounded-[2.5rem] font-mono">
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-2 text-slate-500">
+                           <Terminal className="w-3.5 h-3.5" />
+                           <span className="text-[9px] font-black uppercase tracking-widest">Log_Sistem</span>
+                        </div>
+                        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                      </div>
+                      <div className="space-y-1.5 h-24 overflow-y-auto custom-scrollbar">
+                        {logs.map(log => (
+                          <div key={log.id} className="text-[9px] flex gap-3 animate-in fade-in slide-in-from-left-2 duration-300">
+                            <span className="text-slate-700">[{log.timestamp}]</span>
+                            <span className={
+                              log.type === 'success' ? 'text-emerald-400' : 
+                              log.type === 'warn' ? 'text-amber-400' : 
+                              log.type === 'error' ? 'text-red-400' : 'text-cyan-400'
+                            }>
+                              {log.msg}
+                            </span>
+                          </div>
+                        ))}
+                        <div className="flex items-center gap-2 text-[9px] text-cyan-600 mt-2">
+                           <span>$</span>
+                           <input 
+                             value={terminalInput}
+                             onChange={(e) => setTerminalInput(e.target.value)}
+                             onKeyDown={handleCommand}
+                             placeholder="Masukkan perintah titan..."
+                             className="bg-transparent border-none outline-none text-white w-full"
+                           />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'analytics' && (
+              <div className="flex-1 p-12 overflow-y-auto custom-scrollbar">
+                <div className="max-w-4xl mx-auto space-y-10">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-2xl font-black italic text-white tracking-tighter uppercase">Performa_Titan</h2>
+                    <div className="flex gap-4">
+                      <div className="p-4 bg-white/5 rounded-3xl border border-white/5 min-w-[140px]">
+                        <div className="text-[8px] text-slate-500 font-black uppercase mb-1">Win Rate</div>
+                        <div className="text-lg font-black text-emerald-400 italic">82.4%</div>
+                      </div>
+                      <div className="p-4 bg-white/5 rounded-3xl border border-white/5 min-w-[140px]">
+                        <div className="text-[8px] text-slate-500 font-black uppercase mb-1">Profit (24j)</div>
+                        <div className="text-lg font-black text-cyan-400 italic">+4.22 SOL</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="h-64 w-full bg-white/[0.02] border border-white/5 rounded-[3rem] p-8 relative flex items-end justify-between gap-4">
+                     {[40, 70, 45, 90, 65, 85, 55, 95, 75, 100].map((h, i) => (
+                       <div key={i} className="flex-1 flex flex-col items-center gap-2">
+                          <div className="w-full bg-cyan-500/20 rounded-t-xl hover:bg-cyan-500 transition-all duration-500 cursor-pointer group relative" style={{ height: `${h}%` }}>
+                             <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-cyan-500 text-black text-[8px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity font-black">
+                               {h}%
+                             </div>
+                          </div>
+                          <span className="text-[7px] text-slate-700 font-black">T-{10-i}H</span>
+                       </div>
+                     ))}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-6">
+                     <div className="p-8 bg-emerald-500/5 border border-emerald-500/10 rounded-[2.5rem]">
+                        <h4 className="text-[10px] font-black text-emerald-500 uppercase mb-4 flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4" /> Pasangan Profit Teratas
+                        </h4>
+                        <div className="space-y-3">
+                           <div className="flex justify-between text-[10px]"><span className="text-white">VOID_AI/SOL</span> <span className="text-emerald-400 font-black">+2.4 SOL</span></div>
+                           <div className="flex justify-between text-[10px]"><span className="text-white">NEURO_V2/SOL</span> <span className="text-emerald-400 font-black">+1.8 SOL</span></div>
+                        </div>
+                     </div>
+                     <div className="p-8 bg-red-500/5 border border-red-500/10 rounded-[2.5rem]">
+                        <h4 className="text-[10px] font-black text-red-500 uppercase mb-4 flex items-center gap-2">
+                          <ZapOff className="w-4 h-4" /> Stop Loss Terbaru
+                        </h4>
+                        <div className="space-y-3 text-slate-600 italic">
+                           <div className="flex justify-between text-[10px]"><span>SCAM_DEV/SOL</span> <span>-0.1 SOL</span></div>
+                           <div className="flex justify-between text-[10px]"><span>RUG_TOKEN/SOL</span> <span>-0.1 SOL</span></div>
+                        </div>
+                     </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Footer */}
+        <footer className="h-10 border-t border-white/5 px-8 flex items-center justify-between text-[8px] text-slate-700 font-black uppercase tracking-[0.4em] bg-black/80 z-20">
+          <div className="flex gap-8">
+            <span className="text-cyan-900 flex items-center gap-2"><Globe className="w-3 h-3" /> SOLANA_MAINNET</span>
+            <span className="text-slate-800">ENKRIPSI_AKTIF: RSA_4096</span>
+          </div>
+          <div className="flex gap-10">
+            <span className="hidden sm:inline">Titan v3.1.5 build_2024</span>
+            <span className="text-emerald-900 animate-pulse">Sistem_Sinkron</span>
+          </div>
+        </footer>
+      </main>
+    </div>
+  );
+}
+
+// Komponen Pendukung
+const TabButton = ({ active, onClick, icon, label }) => (
+  <button 
+    onClick={onClick} 
+    className={`w-full flex items-center gap-4 p-5 rounded-3xl transition-all duration-500 group ${
+      active 
+      ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 shadow-[0_0_30px_rgba(6,182,212,0.05)]' 
+      : 'text-slate-600 hover:text-cyan-400 hover:bg-white/[0.02]'
+    }`}
+  >
+    <div className={`${active ? 'scale-110 shadow-cyan-500/50 shadow-2xl' : 'group-hover:translate-x-1'} transition-all`}>{icon}</div>
+    <span className="text-[9px] font-black tracking-[0.2em] uppercase">{label}</span>
+  </button>
+);
+
+const HUDItem = ({ label, value, color }) => (
+  <div className="flex flex-col min-w-[110px] border-r border-white/5 pr-8 last:border-0">
+    <span className="text-[7px] text-slate-600 font-black tracking-[0.2em] uppercase mb-1">{label}</span>
+    <span className={`text-[10px] font-black italic tracking-tighter ${color}`}>{value}</span>
+  </div>
+);
+
+const StatRow = ({ label, value, color }) => (
+  <div className="flex justify-between items-center py-2 border-b border-white/[0.02] last:border-0">
+    <span className="text-slate-600 font-bold text-[8px] uppercase tracking-tighter">{label}</span>
+    <span className={`font-black text-[10px] ${color}`}>{value}</span>
+  </div>
+);
+
+const SecurityToggle = ({ label, active }) => (
+  <div className="flex justify-between items-center p-3 bg-white/[0.02] rounded-xl border border-white/5">
+    <span className="text-[9px] text-slate-400 font-bold uppercase">{label}</span>
+    {active ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> : <ZapOff className="w-3.5 h-3.5 text-red-500" />}
+  </div>
+);
+
+const InputGroup = ({ label, value, onChange, step="1", color = "text-cyan-400", icon }) => (
+  <div className="space-y-2">
+    <label className="text-[8px] text-slate-600 font-black uppercase pl-1 tracking-widest">{label}</label>
+    <div className="relative group">
+      <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-700 group-focus-within:text-cyan-500 transition-colors">
+        {icon}
+      </div>
+      <input 
+        type="number" 
+        step={step}
+        value={value} 
+        onChange={(e) => {
+          const val = parseFloat(e.target.value);
+          onChange(isNaN(val) ? 0 : val);
+        }}
+        className={`w-full bg-black/80 border border-white/10 rounded-2xl py-4 pl-10 pr-4 ${color} outline-none focus:border-cyan-500/40 transition-all font-black text-[12px] shadow-inner`} 
+      />
+    </div>
+  </div>
+);
